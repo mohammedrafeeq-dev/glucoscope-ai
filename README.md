@@ -20,7 +20,7 @@ Moving beyond standard "black-box" machine learning, GlucoScope utilizes **SHAP 
 ## ✨ Key Features
 
 ### 🧮 Real-Time Diagnostics Engine
-Submit patient vitals (Glucose, BMI, Insulin, Skin Thickness, etc.) and receive instant probabilistic risk assessments calculated by a highly tuned Gradient-Boosted Machine Learning model.
+Submit patient vitals (Glucose, BMI, Insulin, Skin Thickness, etc.) and receive instant probabilistic risk assessments from a **Random Forest classifier** trained on the public **Pima Indians Diabetes dataset** (768 patient records, 8 clinical features).
 
 ### 🔍 Explainable AI (XAI) Integration
 Clinicians cannot trust black boxes. GlucoScope AI integrates SHAP to generate a **Feature Impact Breakdown**, clearly showing exactly *why* a specific prediction was made, right down to the specific weight of every biomarker.
@@ -53,6 +53,25 @@ The application utilizes a custom-injected CSS architecture heavily inspired by 
 | **AI Explainability** | `SHAP` (SHapley Additive exPlanations) |
 | **Data Visualization** | `Plotly`, `Matplotlib` |
 | **Reporting & Export** | `ReportLab` |
+
+---
+
+## 📈 Model & Data
+
+| Item | Value |
+| :--- | :--- |
+| **Dataset** | [Pima Indians Diabetes](https://raw.githubusercontent.com/plotly/datasets/master/diabetes.csv) — 768 patient records, 8 clinical features, binary outcome |
+| **Model** | `RandomForestClassifier(n_estimators=100)`, features standardised with `StandardScaler` |
+| **Held-out test split** | 20% (`random_state=42`) |
+| **Test accuracy** | ~72% (ROC-AUC ~0.81) |
+
+Metrics and the dataset description the app displays are written by `train_model.py` into `model/metrics.json`, so the page always states what the deployed model actually is. To rebuild the artifacts:
+
+```bash
+python train_model.py   # writes model/model.pkl, model/scaler.pkl, model/metrics.json
+```
+
+> **This is a portfolio demo, not a medical device.** Risk scores are illustrative and must not be used for real clinical decisions.
 
 ---
 

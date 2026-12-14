@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 import datetime
+import json
 
 # Import Utility Modules
 from utils.ui import (
@@ -77,6 +78,13 @@ def load_dataset():
     try: return pd.read_csv("data/dataset.csv")
     except Exception: return pd.DataFrame()
 
+@st.cache_data
+def load_model_card():
+    """Model card written by train_model.py (dataset, model type, held-out metrics)."""
+    try:
+        with open("model/metrics.json") as f: return json.load(f)
+    except Exception: return None
+
 def render_home():
     st.markdown("<h1 style='font-size: 2.5rem !important; margin-bottom: 0.5rem;'>GlucoScope <span class='gradient-text'>AI</span></h1>", unsafe_allow_html=True)
     st.markdown("<p class='text-muted' style='font-size: 1.1rem; max-width: 600px; margin-bottom: 3rem;'>Enterprise-grade diagnostic risk assessment powered by transparent, mathematically verifiable Explainable AI.</p>", unsafe_allow_html=True)
@@ -147,6 +155,14 @@ def render_insights():
 
 def render_prediction():
     st.markdown("<div style='position: sticky; top: 0; z-index: 50; padding: 10px 0; background: var(--bg-main, #FAFAFA);'><h1>Clinical <span class='gradient-text'>Assessment</span></h1></div>", unsafe_allow_html=True)
+
+    card = load_model_card()
+    if card:
+        st.caption(
+            f"Model: {card.get('model', 'RandomForestClassifier')} trained on the {card.get('dataset', 'Pima Indians Diabetes dataset')}. "
+            f"Held-out test accuracy {card.get('test_accuracy', 0) * 100:.1f}%, ROC-AUC {card.get('roc_auc', 0):.2f}. "
+            "Portfolio demo only: not a medical device and not for clinical use."
+        )
     
     model, scaler = load_models()
     if not model or not scaler: return

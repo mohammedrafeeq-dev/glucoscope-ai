@@ -1,4 +1,6 @@
 import pickle
+
+import sklearn
 import streamlit as st
 
 @st.cache_resource
@@ -11,7 +13,11 @@ def load_models():
             scaler = pickle.load(f)
         return model, scaler
     except Exception as e:
-        st.error(f"Error loading models: {e}. Ensure model.pkl and scaler.pkl are in the model/ directory.")
+        st.error(
+            f"Error loading models: {type(e).__name__}: {e}. "
+            "Ensure model.pkl and scaler.pkl are in the model/ directory and that "
+            f"scikit-learn matches requirements.txt (this runtime has scikit-learn {sklearn.__version__})."
+        )
         return None, None
 
 def predict_risk(model, scaler, input_df):
